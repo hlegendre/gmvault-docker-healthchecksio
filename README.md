@@ -1,11 +1,6 @@
 # Docker Image for GMVault with Healthchecks.io
 
-This is a fork from `aubertg/gmvault-docker` which add support for healthchecks.io signaling (both start and success/failure).
-
-It add a new variable:
-
-- **`GMVAULT_HEALTHCHECKSIO_UUID`** _(optional)_  
-  This is the UUID of the healthchecks.io endpoint used for signaling the status of the sync.
+This fork of `aubertg/gmvault-docker` reports sync starts, successes, and failures to Healthchecks.io or a self-hosted Healthchecks instance.
 
 ## Code Status
 
@@ -27,7 +22,7 @@ docker run \
 	-e GMVAULT_UID=$(id -u myuser) \
 	-e GMVAULT_GID=$(id -g mygroup) \
 	-e GMVAULT_EMAIL_ADDRESS="myaddress@gmail.com" \
-	-e GMVAULT_HEALTHCHECKSIO_UUID="xxx" \
+	-e GMVAULT_HEALTHCHECKSIO_URL="https://healthchecks.example.org/ping/<uuid>" \
 	hlegendre/gmvault-docker-healthcheckio
 ```
 
@@ -88,8 +83,13 @@ The container is configurable through the following environment variables:
 - **`GMVAULT_EMAIL_ADDRESS`** _(required)_  
   The email address of the account to back up.
 
-- **`GMVAULT_HEALTHCHECKSIO_UUID`** _(optional)_  
-  The uuid of the healthcheck.io endpoint
+- **`GMVAULT_HEALTHCHECKSIO_URL`** _(optional)_
+
+  The complete ping URL shown for the check, such as `https://healthchecks.example.org/ping/<uuid>` or `https://hc-ping.com/<uuid>`. GMVault adds `/start` and `/fail` for those signals and sends the sync log to the configured URL on success.
+
+- **`GMVAULT_HEALTHCHECKSIO_UUID`** _(optional, legacy)_
+
+  A Healthchecks.io check UUID used with `https://hc-ping.com/` when `GMVAULT_HEALTHCHECKSIO_URL` is unset or empty.
 
 - **`GMVAULT_UID`** _(optional)_  
   Numeric uid in the host that should own created files; defaults to 9000.

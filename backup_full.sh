@@ -1,20 +1,6 @@
 #!/bin/bash
 
-if [[ -n "${GMVAULT_HEALTHCHECKSIO_UUID}" ]]; then
-  function onfail() {
-    echo "Sync interrupted or in error"
-    # signal fail
-    curl -fsS -m 10 --retry 5 -o /dev/null "https://hc-ping.com/${GMVAULT_HEALTHCHECKSIO_UUID}/fail"
-    exit 1
-  }
-
-  # on error, run onfail()
-  set -eE
-  trap onfail ERR SIGINT SIGTERM
-
-  # signal start
-  curl -fsS -m 10 --retry 5 -o /dev/null "https://hc-ping.com/${GMVAULT_HEALTHCHECKSIO_UUID}/start"
-fi
+source "$(dirname "${BASH_SOURCE[0]}")/healthchecks.sh"
 
 echo "Starting full sync of $GMVAULT_EMAIL_ADDRESS."
 
@@ -25,9 +11,8 @@ if [[ -n "${GMVAULT_SEND_REPORTS_TO}" ]]; then
   cat /data/${GMVAULT_EMAIL_ADDRESS}_full.log | mail -s "Mail Backup (full) | $GMVAULT_EMAIL_ADDRESS | `date +'%Y-%m-%d %r %Z'`" $GMVAULT_SEND_REPORTS_TO
 fi
 
-if [[ -n "${GMVAULT_HEALTHCHECKSIO_UUID}" ]]; then
-  # signal success
-  curl -fsS -m 10 --retry 5 -o /dev/null --data-raw "$(tail -c 100000 /data/${GMVAULT_EMAIL_ADDRESS}_full.log)" "https://hc-ping.com/${GMVAULT_HEALTHCHECKSIO_UUID}"
+if [[ -n "$healthchecks_url" ]]; then
+  healthchecks_ping "" --data-raw "$(tail -c 100000 /data/${GMVAULT_EMAIL_ADDRESS}_full.log)"
 fi
 
 echo "Full sync complete."

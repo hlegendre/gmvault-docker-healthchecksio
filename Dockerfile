@@ -41,8 +41,7 @@ RUN apk add --update \
 RUN sed -i '/^import imaplib/a imaplib._MAXLINE = 10000000' $(find / -name 'imapclient.py')
 
 # Copy cron jobs.
-COPY backup_quick.sh /app/
-COPY backup_full.sh /app/
+COPY backup_quick.sh backup_full.sh healthchecks.sh /app/
 
 # Set up entry point.
 COPY start.sh /app/
